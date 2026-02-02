@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>CTF Password Reset Portal</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <style>
+        * { box-sizing: border-box }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, Arial;
+            background: radial-gradient(circle at top, #1a1a1a, #0b0b0b);
+            color: #eee;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background: #161616;
+            padding: 32px;
+            border-radius: 14px;
+            width: 420px;
+            box-shadow: 0 30px 60px rgba(0,0,0,.7);
+            animation: fadeIn .6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px) }
+            to   { opacity: 1; transform: translateY(0) }
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 24px;
+        }
+
+        label {
+            font-size: 13px;
+            color: #ccc;
+            display: block;
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #2a2a2a;
+            background: #0f0f0f;
+            color: #eee;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ff4d4d;
+        }
+
+        .password-row {
+            position: relative;
+        }
+
+        .toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 12px;
+            color: #999;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 22px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #ff4d4d, #ff2f2f);
+            color: #111;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: transform .05s ease, opacity .15s ease;
+        }
+
+        button:hover { opacity: .9 }
+        button:active { transform: scale(.98) }
+
+        .status {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #0b0b0b;
+            color: #ff6b6b;
+            font-size: 13px;
+            white-space: pre-wrap;
+            display: none;
+        }
+
+        .hint {
+            margin-top: 14px;
+            font-size: 12px;
+            color: #777;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🔓 Password Reset</h2>
+    <div class="subtitle">Enter your email and reset token</div>
+
+    <label>Email address</label>
+    <input id="email" placeholder="user@ctf.local" />
+
+    <label>Reset token</label>
+    <input id="token" placeholder="e.g. RESETME123" />
+
+    <label>New password</label>
+    <div class="password-row">
+        <input id="password" type="password" placeholder="New password" />
+        <span class="toggle" onclick="togglePassword()">show</span>
+    </div>
+
+    <button onclick="resetPassword()">Reset Password</button>
+
+    <div id="output" class="status"></div>
+
+    <div class="hint">
+        Demo users exist 👀<br>
+        Try <code>victim@ctf.local</code>
+    </div>
+</div>
+
+<script>
+function togglePassword() {
+    const pw = document.getElementById('password')
+    pw.type = pw.type === 'password' ? 'text' : 'password'
+}
+
+function resetPassword() {
+    const output = document.getElementById('output')
+    output.style.display = 'block'
+    output.textContent = 'Processing request…'
+
+    fetch('/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            email: email.value,
+            token: token.value,
+            new_password: password.value
+        })
+    })
+    .then(r => r.text())
+    .then(t => {
+        output.textContent = t
+    })
+    .catch(err => {
+        output.textContent = 'Request failed'
+    })
+}
+</script>
+
+</body>
+</html>
